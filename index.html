@@ -1672,6 +1672,7 @@ checkLock();
   <div class="chat-msgs" id="chat-msgs"><div class="chat-empty">Send a message to start the conversation</div></div>
   <div class="chat-input-row">
     <textarea class="chat-input" id="chat-input" placeholder="Type a message..." rows="1" onkeydown="if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();sendMsg();}"></textarea>
+    <button class="chat-send" onclick="pickImg()">📷</button>
     <button class="chat-send" onclick="sendMsg()">➤</button>
   </div>
 </div>
@@ -1695,12 +1696,38 @@ async function loadMsgs(){
 function renderMsgs(msgs){
   const el=document.getElementById('chat-msgs');
   if(!msgs.length){el.innerHTML='<div class="chat-empty">Send a message to start the conversation</div>';return;}
-  el.innerHTML=msgs.map(m=>`<div class="chat-bubble ${m.sender}">
-    ${m.sender==='admin'?'<div style="font-size:0.68rem;color:var(--accent);font-weight:700;margin-bottom:2px;">Support</div>':''}
-    ${m.message}
-    <div class="chat-time">${new Date(m.created_at).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'})}</div>
-  </div>`).join('');
+  el.innerHTML=msgs.map(m=>{
+    let body=m.message;
+    if(m.image_path){
+      const url=sb.storage.from('chat-images').getPublicUrl(m.image_path).data.publicUrl;
+      body=`<img src="${url}" style="max-width:100%;border-radius:10px;display:block;" loading="lazy">`;
+    }else if(m.message==='📷 Photo'){
+      body='<i style="opacity:.6">📷 Photo expired</i>';
+    }
+    return `<div class="chat-bubble ${m.sender}">
+      ${m.sender==='admin'?'<div style="font-size:0.68rem;color:var(--accent);font-weight:700;margin-bottom:2px;">Support</div>':''}
+      ${body}
+      <div class="chat-time">${new Date(m.created_at).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'})}</div>
+    </div>`;
+  }).join('');
   el.scrollTop=el.scrollHeight;
+}
+function pickImg(){
+  const f=document.createElement('input');
+  f.type='file';f.accept='image/*';
+  f.onchange=()=>sendImg(f.files[0]);
+  f.click();
+}
+async function sendImg(file){
+  if(!file||!cUser||!sb)return;
+  if(file.size>5*1024*1024){alert('Image too large. Max 5MB.');return;}
+  const ext=(file.name.split('.').pop()||'jpg').toLowerCase().replace(/[^a-z0-9]/g,'');
+  const path=cUser.username.replace(/[^a-zA-Z0-9_-]/g,'')+'/'+Date.now()+'.'+ext;
+  const{error}=await sb.storage.from('chat-images').upload(path,file,{contentType:file.type});
+  if(error){alert('Upload failed: '+error.message);return;}
+  await sb.from('messages').insert([{user_id:cUser.id||null,username:cUser.username,message:'📷 Photo',image_path:path,sender:'user',is_read:false}]);
+  const{data}=await sb.from('messages').select('*').eq('username',cUser.username).order('created_at',{ascending:true});
+  renderMsgs(data||[]);
 }
 function subscribeMsgs(){
   if(chatChannel||!sb||!cUser)return;
