@@ -1499,10 +1499,11 @@ function tryUnlock(idx){
     if(idx===32){lock33=true;showCelebration();}
     if(idx===39){lock40=true;showCelebration();}
     const tile=document.getElementById('lktile-'+idx);
-    if(tile){
+       if(tile){
+      const b=brandList()[idx];
       const img=document.createElement('img');
-      img.className='cth';img.src=BRANDS[idx].u;img.alt=BRANDS[idx].n;img.title=BRANDS[idx].n;
-      img.onerror=function(){logoFail(this,BRANDS[idx].fb);};
+      img.className='cth';img.src=b.u;img.alt=b.n;img.title=b.n;
+      img.onerror=function(){logoFail(this,b.fb);};
       img.onclick=()=>pickBrand(idx);
       tile.parentNode.replaceChild(img,tile);
     }
@@ -1516,7 +1517,7 @@ function updateSetDisplay(){
   const ms=document.getElementById('mcnt-set');if(ms)ms.textContent=currentSet;
 }
 function doMatch(){
-  const carIdx=mCount%BRANDS.length;
+  const carIdx=mCount%brandList().length;
   if(carIdx===32&&!lock33){tryUnlock(32);return;}
   if(carIdx===39&&!lock40){tryUnlock(39);return;}
   // Brand 33 needs $100 to match, brand 40 needs $300
@@ -1531,6 +1532,7 @@ function doMatch(){
       updateSetDisplay();
       document.getElementById('mcnt').textContent='0';
       document.getElementById('pcnt').textContent='0 / 40';
+      buildRecs();
       buildSlideshow();
       alert('Set '+(currentSet-1)+' complete! Starting Set '+currentSet+'...');
     } else {
@@ -1549,7 +1551,7 @@ function doMatch(){
   commTotal=parseFloat(((commTotal||0)+earned).toFixed(2));updateCommDisplay();
   mCount++;document.getElementById('mcnt').textContent=mCount;document.getElementById('pcnt').textContent=mCount+' / 40';
   updateWallet();pushBalanceToServer();renderRecs();
-  const nextIdx=mCount%BRANDS.length;
+  const nextIdx=mCount%brandList().length;
   pickBrand(nextIdx);
   const allThumbs=document.getElementById('cthumbs').children;
   const nextThumb=allThumbs[nextIdx];
