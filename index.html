@@ -1418,7 +1418,7 @@ function resetInactivity(){
 })();
 function buildSlideshow(){
   const el=document.getElementById('cthumbs');el.innerHTML='';
-  BRANDS.forEach((brand,i)=>{
+  brandList().forEach((brand,i)=>{
     if(i===32||i===39){
       const w=document.createElement('div');
       w.id='lktile-'+i;
@@ -1452,19 +1452,20 @@ function pickBrand(idx){
   setTimeout(()=>{
     showcase.classList.remove('exit-brand');
     window._currentBrandIdx=idx;
+    const B=brandList()[idx];
     const rv=document.getElementById('brand-review');
     if(rv) rv.value='';
     const rs=document.getElementById('review-status');
     if(rs) rs.style.display='none';
     const isLocked=(idx===32&&!lock33)||(idx===39&&!lock40);
     const fc=document.getElementById('fcar');
-    fc.src=BRANDS[idx].u;fc.alt=BRANDS[idx].n;
-    fc.onerror=function(){logoFail(this,BRANDS[idx].fb);};
+    fc.src=B.u;fc.alt=B.n;
+    fc.onerror=function(){logoFail(this,B.fb);};
     fc.style.filter=isLocked?'blur(5px)':'none';fc.style.opacity=isLocked?'0.2':'1';
     const lov=document.getElementById('brand-lock-ov');
     if(lov) lov.style.display=isLocked?'flex':'none';
-    document.getElementById('brand-feat-name').textContent=isLocked?'???':BRANDS[idx].n;
-    document.getElementById('brand-feat-cat').textContent=isLocked?'LOCKED CAMPAIGN':BRANDS[idx].cat;
+    document.getElementById('brand-feat-name').textContent=isLocked?'???':B.n;
+    document.getElementById('brand-feat-cat').textContent=isLocked?'LOCKED CAMPAIGN':B.cat;
     void showcase.offsetWidth;showcase.classList.add('enter-brand');
     showcase.addEventListener('animationend',function h(){showcase.classList.remove('enter-brand');showcase.removeEventListener('animationend',h);});
   },450);
