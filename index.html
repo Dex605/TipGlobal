@@ -1364,12 +1364,7 @@ function afterLogin(){
   document.getElementById('av2').textContent=i;document.getElementById('un2').textContent=n;
   document.getElementById('ic2').textContent=cUser.invitation_code||'N/A';
   document.getElementById('pu').textContent=n;document.getElementById('pp').textContent=cUser.phone||'N/A';
-  recs=[];
-  BRANDS.forEach((brand,idx)=>{
-    const price=Math.floor(Math.random()*500+100);
-    const comm=(Math.random()*1+1.5).toFixed(2);
-    recs.push({brand,date:'Pending',status:'pending',price,comm,stars:0,idx});
-  });
+  buildRecs();
   buildSlideshow();renderRecs();switchTab('page-home');updateWallet();updateCommDisplay();
   saveSession();resetInactivity();subscribeBalance();showChatFab();
   setTimeout(()=>{document.getElementById('popup').style.display='flex';},700);
