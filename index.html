@@ -1146,7 +1146,15 @@ const BRANDS3=[
   {n:'Ducati',u:fav('ducati.com'),fb:'ducati.com',cat:'Motorcycles'},
   {n:'Harley-Davidson',u:fav('harley-davidson.com'),fb:'harley-davidson.com',cat:'Motorcycles'}
 ];
-
+function brandList(){return currentSet===1?BRANDS:currentSet===2?BRANDS2:BRANDS3;}
+function buildRecs(){
+  recs=[];
+  brandList().forEach((brand,idx)=>{
+    const price=Math.floor(Math.random()*500+100);
+    const comm=(Math.random()*1+1.5).toFixed(2);
+    recs.push({brand,date:'Pending',status:'pending',price,comm,stars:0,idx});
+  });
+}
 // Build animated brand logo mosaic for landing page
 function buildMosaic(containerId){
   const c=document.getElementById(containerId);if(!c)return;
