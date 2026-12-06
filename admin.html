@@ -612,25 +612,35 @@ async function openChat(username){
 }
 function renderAdminMsgs(msgs){
   const el=document.getElementById('chat-conv-msgs');
-  if(!msgs.length){el.innerHTML='<div style="text-align:center;color:var(--muted);font-size:0.82rem;margin:auto;">No messages yet</div>';return;}
+  if(!msgs.length){el.innerHTML=' No messages yet';return;}
   el.innerHTML=msgs.map(m=>{
     const isAdmin=m.sender==='admin';
     let body=m.message;
     if(m.image_path){
       const url=sb.storage.from('chat-images').getPublicUrl(m.image_path).data.publicUrl;
-      body=`<a href="${url}" target="_blank"><img src="${url}" style="max-width:100%;border-radius:10px;display:block;" loading="lazy"></a>`;
+      body=``;
     }else if(m.message==='📷 Photo'){
-      body='<i style="opacity:.6">📷 Photo expired</i>';
+      body='📷 Photo expired';
     }
-    return`<div style="display:flex;flex-direction:column;align-items:${isAdmin?'flex-end':'flex-start'};">
-      <div style="max-width:75%;padding:8px 12px;border-radius:12px;font-size:0.83rem;line-height:1.5;word-break:break-word;${isAdmin?'background:linear-gradient(135deg,rgba(240,180,41,0.2),rgba(167,139,250,0.2));border:1px solid var(--border2);border-bottom-right-radius:4px;':'background:rgba(255,255,255,0.07);border-bottom-left-radius:4px;'}color:#fff;">
-        ${isAdmin?'<div style="font-size:0.68rem;color:var(--accent);font-weight:700;margin-bottom:2px;">Support</div>':''}
+    return`
+      
+        ${isAdmin?' Support':''}
         ${body}
-        <div style="font-size:0.65rem;color:var(--dim);margin-top:3px;">${new Date(m.created_at).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'})}</div>
-      </div>
-    </div>`;
+        
+          ${new Date(m.created_at).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'})}
+          🗑
+        
+      
+    `;
   }).join('');
   el.scrollTop=el.scrollHeight;
+}
+async function delMsg(id,imgPath){
+  if(!confirm('Delete this message for everyone?'))return;
+  if(imgPath){await sb.storage.from('chat-images').remove([imgPath]);}
+  const{error}=await sb.from('messages').delete().eq('id',id);
+  if(error){alert('Delete failed: '+error.message);return;}
+  openChat(activeChatUser);
 }
 async function sendAdminReply(){
   const input=document.getElementById('admin-reply-input');
