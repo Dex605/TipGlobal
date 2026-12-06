@@ -610,37 +610,43 @@ async function openChat(username){
       loadChats();
     }).subscribe();
 }
+function esc(s){
+  return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+
 function renderAdminMsgs(msgs){
   const el=document.getElementById('chat-conv-msgs');
-  if(!msgs.length){el.innerHTML=' No messages yet';return;}
+  if(!msgs.length){el.innerHTML='<div style="text-align:center;color:var(--muted);font-size:0.82rem;margin:auto;">No messages yet</div>';return;}
   el.innerHTML=msgs.map(m=>{
     const isAdmin=m.sender==='admin';
-    let body=m.message;
+    let body=esc(m.message);
     if(m.image_path){
       const url=sb.storage.from('chat-images').getPublicUrl(m.image_path).data.publicUrl;
-      body=``;
+      body=`<a href="${url}" target="_blank"><img src="${url}" style="max-width:100%;border-radius:10px;display:block;" loading="lazy"></a>`;
     }else if(m.message==='📷 Photo'){
-      body='📷 Photo expired';
+      body='<i style="opacity:.6">📷 Photo expired</i>';
     }
-    return`
-      
-        ${isAdmin?' Support':''}
+    return`<div id="msg-${m.id}" style="display:flex;flex-direction:column;align-items:${isAdmin?'flex-end':'flex-start'};">
+      <div style="max-width:75%;padding:8px 12px;border-radius:12px;font-size:0.83rem;line-height:1.5;word-break:break-word;${isAdmin?'background:linear-gradient(135deg,rgba(240,180,41,0.2),rgba(167,139,250,0.2));border:1px solid var(--border2);border-bottom-right-radius:4px;':'background:rgba(255,255,255,0.07);border-bottom-left-radius:4px;'}color:#fff;">
+        ${isAdmin?'<div style="font-size:0.68rem;color:var(--accent);font-weight:700;margin-bottom:2px;">Support</div>':''}
         ${body}
-        
-          ${new Date(m.created_at).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'})}
-          🗑
-        
-      
-    `;
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:0.65rem;color:var(--dim);margin-top:3px;">
+          <span>${new Date(m.created_at).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'})}</span>
+          <button onclick="deleteAdminMsg('${m.id}','${m.image_path||''}')" title="Delete" style="background:none;border:none;cursor:pointer;opacity:.6;font-size:0.75rem;padding:0;">🗑</button>
+        </div>
+      </div>
+    </div>`;
   }).join('');
   el.scrollTop=el.scrollHeight;
 }
-async function delMsg(id,imgPath){
-  if(!confirm('Delete this message for everyone?'))return;
-  if(imgPath){await sb.storage.from('chat-images').remove([imgPath]);}
-  const{error}=await sb.from('messages').delete().eq('id',id);
+
+async function deleteAdminMsg(id,imagePath){
+  if(!confirm('Delete this message?')) return;
+  const {error}=await sb.from('messages').delete().eq('id',id); // use your real table name
   if(error){alert('Delete failed: '+error.message);return;}
-  openChat(activeChatUser);
+  if(imagePath){ await sb.storage.from('chat-images').remove([imagePath]); }
+  const node=document.getElementById('msg-'+id);
+  if(node) node.remove();
 }
 async function sendAdminReply(){
   const input=document.getElementById('admin-reply-input');
